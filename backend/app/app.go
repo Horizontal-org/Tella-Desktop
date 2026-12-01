@@ -3,8 +3,8 @@ package app
 import (
 	"context"
 	"database/sql"
-	"fmt"
 	"errors"
+	"fmt"
 
 	"Tella-Desktop/backend/core/database"
 	"Tella-Desktop/backend/core/modules/auth"
@@ -14,9 +14,9 @@ import (
 	"Tella-Desktop/backend/core/modules/transfer"
 	"Tella-Desktop/backend/utils/authutils"
 	"Tella-Desktop/backend/utils/config"
+	"Tella-Desktop/backend/utils/devlog"
 	"Tella-Desktop/backend/utils/network"
 	"Tella-Desktop/backend/utils/nonces"
-	"Tella-Desktop/backend/utils/devlog"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
@@ -41,7 +41,6 @@ var log = devlog.Logger("app")
 func (a *App) IsFirstTimeSetup() bool {
 	return a.authService.IsFirstTimeSetup()
 }
-
 
 func (a *App) IsDevelopment() bool {
 	return devlog.IsDevelop()
@@ -236,11 +235,20 @@ func (a *App) GetLocalIPs() ([]string, error) {
 // Filestore functions
 
 var errFileServiceNotInit = errors.New("file service not initialized")
+
 func (a *App) GetStoredFolders() ([]filestore.FolderInfo, error) {
 	if a.fileService == nil {
 		return nil, errFileServiceNotInit
 	}
 	return a.fileService.GetStoredFolders()
+}
+
+func (a *App) GetFilteredFoldersInfo(name string) ([]filestore.FolderInfo, error) {
+	if a.fileService == nil {
+		return nil, errFileServiceNotInit
+	}
+
+	return a.fileService.GetFilteredFoldersInfo(name)
 }
 
 func (a *App) GetFilesInFolder(folderID int64) (*filestore.FilesInFolderResponse, error) {

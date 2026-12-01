@@ -42,7 +42,7 @@ export const ToolbarActions = styled.div`
   align-items: center;
 `;
 
-export const ExportButton = styled.button`
+export const ToolbarButton = styled.button`
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -54,35 +54,38 @@ export const ExportButton = styled.button`
   cursor: pointer;
   font-size: 0.875rem;
   font-weight: 500;
-`;
+`
+// export const ExportButton = styled.button`
 
-export const ExportZipButton = styled.button`
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.8rem;
-  background-color: transparent;
-  color: #8B8E8F;
-  border: 2px solid #D9D9D9;
-  border-radius: ${({ theme }) => theme.borderRadius.default};
-  cursor: pointer;
-  font-size: 0.875rem;
-  font-weight: 500;
-`;
+// `;
 
-export const DeleteButton = styled.button`
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.8rem;
-  background-color: transparent;
-  color: #8B8E8F;
-  border: 2px solid #D9D9D9;
-  border-radius: ${({ theme }) => theme.borderRadius.default};
-  cursor: pointer;
-  font-size: 0.875rem;
-  font-weight: 500;
-`;
+// export const ExportZipButton = styled.button`
+//   display: flex;
+//   align-items: center;
+//   gap: 0.5rem;
+//   padding: 0.8rem;
+//   background-color: transparent;
+//   color: #8B8E8F;
+//   border: 2px solid #D9D9D9;
+//   border-radius: ${({ theme }) => theme.borderRadius.default};
+//   cursor: pointer;
+//   font-size: 0.875rem;
+//   font-weight: 500;
+// `;
+
+// export const DeleteButton = styled.button`
+//   display: flex;
+//   align-items: center;
+//   gap: 0.5rem;
+//   padding: 0.8rem;
+//   background-color: transparent;
+//   color: #8B8E8F;
+//   border: 2px solid #D9D9D9;
+//   border-radius: ${({ theme }) => theme.borderRadius.default};
+//   cursor: pointer;
+//   font-size: 0.875rem;
+//   font-weight: 500;
+// `;
 
 // Icons
 export const ExportIcon = styled.div`
@@ -133,16 +136,16 @@ export const TableRow = styled.tr<{ $isSelected?: boolean }>`
   cursor: pointer;
   transition: all 0.2s ease;
   
-  background-color: ${({ $isSelected }) => 
+  background-color: ${({ $isSelected }) =>
     $isSelected ? 'rgba(59, 130, 246, 0.15)' : 'transparent'
   };
   
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   
   &:hover {
-    background-color: ${({ $isSelected }) => 
-      $isSelected ? 'rgba(59, 130, 246, 0.2)' : 'rgba(255, 255, 255, 0.05)'
-    };
+    background-color: ${({ $isSelected }) =>
+    $isSelected ? 'rgba(59, 130, 246, 0.2)' : 'rgba(255, 255, 255, 0.05)'
+  };
   }
 `;
 

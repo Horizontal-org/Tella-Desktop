@@ -38,6 +38,10 @@ export function GetFilesInFolder(arg1) {
   return window['go']['app']['App']['GetFilesInFolder'](arg1);
 }
 
+export function GetFilteredFoldersInfo(arg1) {
+  return window['go']['app']['App']['GetFilteredFoldersInfo'](arg1);
+}
+
 export function GetLocalIPs() {
   return window['go']['app']['App']['GetLocalIPs']();
 }

@@ -2,9 +2,9 @@ package transfer
 
 import (
 	"Tella-Desktop/backend/core/modules/filestore"
+	"Tella-Desktop/backend/utils/devlog"
 	"Tella-Desktop/backend/utils/nonces"
 	"Tella-Desktop/backend/utils/transferutils"
-	"Tella-Desktop/backend/utils/devlog"
 	"encoding/json"
 	"errors"
 	"net/http"

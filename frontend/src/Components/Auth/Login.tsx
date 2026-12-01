@@ -1,16 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { VerifyPassword } from '../../../wailsjs/go/app/App';
-import { 
-  AuthContainer, 
-  AuthCard, 
+import {
+  AuthContainer,
+  AuthCard,
   CardTitle,
-  CardSubtitle, 
-  FormGroup, 
-  Label, 
-  Input, 
-  AuthButton, 
-  ErrorMessage 
+  CardSubtitle,
+  FormGroup,
+  Label,
+  AuthButton,
+  ErrorMessage
 } from './styles';
+import { Input } from '../../styles/Base';
 
 interface LoginProps {
   onLoginSuccess: () => void;
@@ -31,7 +31,7 @@ export function Login({ onLoginSuccess, initialError = '' }: LoginProps) {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    
+
     if (!password) {
       setError('Please enter your password');
       return;
@@ -53,9 +53,9 @@ export function Login({ onLoginSuccess, initialError = '' }: LoginProps) {
       <AuthCard>
         <CardTitle>Tella</CardTitle>
         <CardSubtitle>Enter your password to log in</CardSubtitle>
-        
+
         {error && <ErrorMessage>{error}</ErrorMessage>}
-        
+
         <form onSubmit={handleLogin}>
           <FormGroup>
             <Label htmlFor="password">Password</Label>
@@ -69,9 +69,9 @@ export function Login({ onLoginSuccess, initialError = '' }: LoginProps) {
               disabled={loading}
             />
           </FormGroup>
-          
-          <AuthButton 
-            type="submit" 
+
+          <AuthButton
+            type="submit"
             disabled={loading}
           >
             {loading ? 'Loading...' : 'UNLOCK'}

@@ -1,16 +1,16 @@
 import React, { useState, useEffect } from "react";
 import { CreatePassword } from "../../../wailsjs/go/app/App";
-import { 
-  AuthContainer, 
-  AuthCard, 
-  CardTitle, 
-  FormGroup, 
-  Label, 
-  Input, 
-  AuthButton, 
-  ErrorMessage, 
+import {
+  AuthContainer,
+  AuthCard,
+  CardTitle,
+  FormGroup,
+  Label,
+  AuthButton,
+  ErrorMessage,
   CardSubtitle
 } from './styles';
+import { Input } from "../../styles/Base";
 
 interface SignUpProps {
   onLoginSuccess: () => void;
