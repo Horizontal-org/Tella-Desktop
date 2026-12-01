@@ -21,6 +21,8 @@ export function GetDefaultPort():Promise<number>;
 
 export function GetFilesInFolder(arg1:number):Promise<filestore.FilesInFolderResponse>;
 
+export function GetFilteredFoldersInfo(arg1:string):Promise<Array<filestore.FolderInfo>>;
+
 export function GetLocalIPs():Promise<Array<string>>;
 
 export function GetServerPIN():Promise<string>;

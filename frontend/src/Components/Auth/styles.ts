@@ -41,21 +41,6 @@ export const Label = styled.label`
   font-weight: 500;
 `;
 
-export const Input = styled.input`
-  width: 100%;
-  padding: 0.75rem;
-  border-radius: ${({ theme }) => theme.borderRadius.default};
-  border: 1px solid ${({ theme }) => theme.colors.lightGray};
-  color: ${({ theme }) => theme.colors.lightGray};
-  outline: none;
-  font-size: ${({ theme }) => theme.fontSizes.medium};
-  
-  &:focus {
-    border-color: ${({ theme }) => theme.colors.primary};
-    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
-  }
-`;
-
 export const AuthButton = styled.button`
   width: 100%;
   padding: 0.75rem 1.5rem;

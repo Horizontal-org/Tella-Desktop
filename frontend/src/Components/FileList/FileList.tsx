@@ -13,9 +13,9 @@ import {
   HeaderTitle,
   ToolbarContainer,
   ToolbarActions,
-  ExportButton,
-  ExportZipButton,
-  DeleteButton,
+  // ExportButton,
+  // ExportZipButton,
+  // DeleteButton,
   ExportFileIcon,
   ExportIcon,
   DeleteIcon,
@@ -37,8 +37,10 @@ import {
   Checkbox,
   LoadingMessage,
   ErrorMessage,
-  NoItemsMessage
+  NoItemsMessage,
+  ToolbarButton
 } from '../../styles/TableStyles';
+import { FileListToolbar } from './FileListToolbar';
 
 interface FileInfo {
   id: number;
@@ -93,9 +95,9 @@ interface FileListProps {
 
 export function FileList({ folderId: propFolderId, folderName: propFolderName }: FileListProps) {
   const { folderId: paramFolderId } = useParams<{ folderId: string }>();
-  
+
   const folderId = propFolderId || (paramFolderId ? parseInt(paramFolderId, 10) : null);
-  
+
   const [files, setFiles] = useState<FileInfo[]>([]);
   const [folderInfo, setFolderInfo] = useState<FolderInfo | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -190,21 +192,21 @@ export function FileList({ folderId: propFolderId, folderName: propFolderName }:
 
   const handleExportZipConfirm = async () => {
     if (selectedFiles.size <= 1 || !folderId) return;
-    
+
     setIsExporting(true);
     setShowExportZipDialog(false);
     setShowExportLoading(true);
-    
+
     try {
       const fileIds = Array.from(selectedFiles);
-      
+
       const exportPaths = await ExportZipFolders([folderId], fileIds);
-      
+
       setSuccessMessage(`ZIP file created successfully: ${exportPaths[0]}`);
-      
+
       setSelectedFiles(new Set());
       setShowSuccessToast(true);
-      
+
     } catch (error) {
       console.error('ZIP export failed:', error);
       setSuccessMessage('ZIP export failed. Please try again.');
@@ -217,28 +219,28 @@ export function FileList({ folderId: propFolderId, folderName: propFolderName }:
 
   const handleExportConfirm = async () => {
     if (selectedFiles.size === 0) return;
-    
+
     setIsExporting(true);
-    
+
     setShowExportDialog(false);
     setShowExportZipDialog(false);
     setShowExportLoading(true);
-    
+
     try {
       const fileIds = Array.from(selectedFiles);
-      
+
       const exportPaths = await ExportFiles(fileIds);
-      
+
       if (fileIds.length === 1) {
         setSuccessMessage(`File exported successfully to: ${exportPaths[0]}`);
       } else {
         const exportDir = exportPaths[0].substring(0, exportPaths[0].lastIndexOf('/'));
         setSuccessMessage(`${exportPaths.length} files exported successfully to: ${exportDir}`);
       }
-      
+
       setSelectedFiles(new Set());
       setShowSuccessToast(true);
-      
+
     } catch (error) {
       console.error('Export failed:', error);
       setSuccessMessage('Export failed. Please try again.');
@@ -273,30 +275,30 @@ export function FileList({ folderId: propFolderId, folderName: propFolderName }:
 
   const handleDeleteConfirm = async () => {
     if (selectedFiles.size === 0) return;
-    
+
     setIsDeleting(true);
     setShowDeleteDialog(false);
     setShowDeleteLoading(true);
-    
+
     try {
       const fileIds = Array.from(selectedFiles);
-      
+
       // Call the delete API
       await DeleteFiles(fileIds);
-      
+
       // Remove deleted files from local state
       setFiles(prevFiles => prevFiles.filter(file => !selectedFiles.has(file.id)));
-      
+
       // Show success message
       if (fileIds.length === 1) {
         setSuccessMessage('File deleted successfully');
       } else {
         setSuccessMessage(`${fileIds.length} files deleted successfully`);
       }
-      
+
       setSelectedFiles(new Set());
       setShowSuccessToast(true);
-      
+
     } catch (error) {
       console.error('Delete failed:', error);
       setSuccessMessage('Delete failed. Please try again.');
@@ -351,26 +353,14 @@ export function FileList({ folderId: propFolderId, folderName: propFolderName }:
       <Header>
         <HeaderTitle>Received &gt; {sanitizeUGC(folderInfo?.name || 'Folder')}</HeaderTitle>
       </Header>
-      
-      <ToolbarContainer $isVisible={selectedFiles.size > 0}>
-        <ToolbarActions>
-          <ExportButton onClick={handleExportClick}>
-            <ExportFileIcon />
-            EXPORT
-          </ExportButton>
-          {selectedFiles.size > 1 && (
-            <ExportZipButton onClick={handleExportZipClick}>
-              <ExportIcon />
-              EXPORT AS ZIP
-            </ExportZipButton>
-          )}
-          <DeleteButton onClick={handleDeleteClick}>
-            <DeleteIcon />
-            DELETE
-          </DeleteButton>
-        </ToolbarActions>
-      </ToolbarContainer>
-      
+
+      <FileListToolbar
+        selectedFiles={selectedFiles}
+        handleExportClick={handleExportClick}
+        handleExportZipClick={handleExportZipClick}
+        handleDeleteClick={handleDeleteClick}
+      />
+
       <TableContainer>
         <Table>
           <TableHeader>
@@ -427,11 +417,11 @@ export function FileList({ folderId: propFolderId, folderName: propFolderName }:
         title={selectedFiles.size === 1 ? "Export file?" : `Export ${selectedFiles.size} files?`}
       >
         <p>
-          Exporting {selectedFiles.size === 1 ? 'this file' : `these ${selectedFiles.size} files`} will create {selectedFiles.size === 1 ? 'a copy' : 'copies'} that {selectedFiles.size === 1 ? 'is' : 'are'} accessible, 
+          Exporting {selectedFiles.size === 1 ? 'this file' : `these ${selectedFiles.size} files`} will create {selectedFiles.size === 1 ? 'a copy' : 'copies'} that {selectedFiles.size === 1 ? 'is' : 'are'} accessible,
           unencrypted, outside of Tella.
         </p>
         <p>
-          Remember that for now, it is not possible to re-import files 
+          Remember that for now, it is not possible to re-import files
           from your computer into Tella.
         </p>
       </Dialog>
@@ -444,11 +434,11 @@ export function FileList({ folderId: propFolderId, folderName: propFolderName }:
         title="Export files as ZIP?"
       >
         <p>
-          Exporting these {selectedFiles.size} files will create a ZIP archive 
+          Exporting these {selectedFiles.size} files will create a ZIP archive
           that is accessible, unencrypted, outside of Tella.
         </p>
         <p>
-          Remember that for now, it is not possible to re-import files 
+          Remember that for now, it is not possible to re-import files
           from your computer into Tella.
         </p>
       </Dialog>
@@ -461,7 +451,7 @@ export function FileList({ folderId: propFolderId, folderName: propFolderName }:
         confirmButtonText="DELETE"
       >
         <p>
-          Deleting {selectedFiles.size === 1 ? 'this file' : `these ${selectedFiles.size} files`} will delete {selectedFiles.size === 1 ? 'it' : 'them'} from 
+          Deleting {selectedFiles.size === 1 ? 'this file' : `these ${selectedFiles.size} files`} will delete {selectedFiles.size === 1 ? 'it' : 'them'} from
           Tella and the system. This action is permanent and cannot be reversed.
         </p>
       </Dialog>

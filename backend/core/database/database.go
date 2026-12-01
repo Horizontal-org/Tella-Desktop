@@ -2,11 +2,11 @@ package database
 
 import (
 	"Tella-Desktop/backend/utils/authutils"
-	util "Tella-Desktop/backend/utils/genericutil"
 	"Tella-Desktop/backend/utils/devlog"
+	util "Tella-Desktop/backend/utils/genericutil"
 	"database/sql"
-	"errors"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -21,6 +21,7 @@ type DB struct {
 }
 
 var initFailed = errors.New("initialization failed")
+
 // Initialize creates a new database connection and runs migrations
 func Initialize(dbPath string, key []byte) (*DB, error) {
 	// Ensure directory exists
@@ -79,6 +80,7 @@ func Initialize(dbPath string, key []byte) (*DB, error) {
 }
 
 var errFailedMigration = errors.New("failed to run migration")
+
 func runMigrations(db *sql.DB) error {
 	// Begin transaction
 	tx, err := db.Begin()
