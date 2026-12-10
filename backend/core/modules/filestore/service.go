@@ -158,19 +158,33 @@ func (s *service) PartialFileUpload() {
 
 var errGetFolders = errors.New("failed to get folders")
 
-func (s *service) GetStoredFolders() ([]FolderInfo, error) {
-	rows, err := s.db.Query(`
+func (s *service) GetStoredFolders(onlyRoot bool) ([]FolderInfo, error) {
+
+	query := `
 		SELECT 
 			f.id, 
 			f.name, 
 			f.created_at,
+			f.parent_id,
 			COUNT(files.id) as file_count
 		FROM folders f
 		LEFT JOIN files ON f.id = files.folder_id AND files.is_deleted = 0
+	`
+
+	// REMOVE FOR NOW, DECIDE IF NEEDS TO EXIST
+	// HAVING COUNT(files.id) > 0
+
+	if onlyRoot == true {
+		query += `WHERE f.parent_id IS NULL`
+	}
+
+	query += `
 		GROUP BY f.id, f.name, f.created_at
-		HAVING COUNT(files.id) > 0
 		ORDER BY f.created_at DESC
-	`)
+	`
+
+	rows, err := s.db.Query(query)
+
 	if err != nil {
 		log("failed to query folders: %w", err)
 		return nil, errGetFolders
@@ -180,7 +194,7 @@ func (s *service) GetStoredFolders() ([]FolderInfo, error) {
 	var folders []FolderInfo
 	for rows.Next() {
 		var folder FolderInfo
-		if err := rows.Scan(&folder.ID, &folder.Name, &folder.Timestamp, &folder.FileCount); err != nil {
+		if err := rows.Scan(&folder.ID, &folder.Name, &folder.Timestamp, &folder.ParentID, &folder.FileCount); err != nil {
 			log("failed to scan folder: %w", err)
 			return nil, errGetFolders
 		}
@@ -197,14 +211,24 @@ func (s *service) GetStoredFolders() ([]FolderInfo, error) {
 
 var errGetFilteredFoldersInfo = errors.New("failed to get folder names")
 
-func (s *service) GetFilteredFoldersInfo(name string) ([]FolderInfo, error) {
-	rows, err := s.db.Query(`
+func (s *service) GetFilteredFoldersInfo(name string, parentID *int64) ([]FolderInfo, error) {
+	query := `
 		SELECT 
 			f.id, 
-			f.name
+			f.name,
+			f.parent_id
 		FROM folders f
-		WHERE f.name LIKE '%' || ? || '%'
-	`, name)
+		WHERE f.name = ?
+	`
+	args := []any{name}
+	if parentID == nil {
+		query += ` AND f.parent_id IS NULL`
+	} else {
+		query += ` AND f.parent_id = ?`
+		args = append(args, *parentID)
+	}
+
+	rows, err := s.db.Query(query, args...)
 
 	if err != nil {
 		log("failed to query folders: %w", err)
@@ -215,7 +239,7 @@ func (s *service) GetFilteredFoldersInfo(name string) ([]FolderInfo, error) {
 	folders := []FolderInfo{}
 	for rows.Next() {
 		var folder FolderInfo
-		if err := rows.Scan(&folder.ID, &folder.Name); err != nil {
+		if err := rows.Scan(&folder.ID, &folder.Name, &folder.ParentID); err != nil {
 			log("failed to scan folder: %w", err)
 			return nil, errGetFilteredFoldersInfo
 		}
@@ -248,7 +272,6 @@ func (s *service) GetFilesInFolder(folderID int64) (*FilesInFolderResponse, erro
 		SELECT id, name, mime_type, created_at, size 
 		FROM files 
 		WHERE folder_id = ? AND is_deleted = 0 
-		ORDER BY created_at DESC
 	`, folderID)
 	if err != nil {
 		log("failed to query files in folder: %w", err)
@@ -271,9 +294,36 @@ func (s *service) GetFilesInFolder(folderID int64) (*FilesInFolderResponse, erro
 		return nil, errGetFilesFolder
 	}
 
+	folderRows, err := s.db.Query(`
+		SELECT id, name, created_at, parent_id
+		FROM folders
+		WHERE parent_id = ?
+	`, folderID)
+	if err != nil {
+		log("failed to query folders in folder: %w", err)
+		return nil, errGetFilesFolder
+	}
+	defer folderRows.Close()
+
+	var childFolders []FolderInfo
+	for folderRows.Next() {
+		var folder FolderInfo
+		if err := folderRows.Scan(&folder.ID, &folder.Name, &folder.Timestamp, &folder.ParentID); err != nil {
+			log("failed to scan folder: %w", err)
+			return nil, errGetFilesFolder
+		}
+		childFolders = append(childFolders, folder)
+	}
+
+	if err := folderRows.Err(); err != nil {
+		log("error iterating folders: %w", err)
+		return nil, errGetFilesFolder
+	}
+
 	return &FilesInFolderResponse{
-		FolderName: folderName,
-		Files:      files,
+		FolderName:   folderName,
+		ChildFolders: childFolders,
+		Files:        files,
 	}, nil
 }
 
@@ -384,6 +434,7 @@ func (s *service) ExportZipFolders(folderIDs []int64, selectedFileIDs []int64) (
 		} else {
 			// Scenario 2: Export entire folder(s)
 			log("Exporting entire folder '%s' as ZIP", folderInfo.Name)
+			//TODO EXPORT WILL STOP WORKING FOR NOW: THIS RETURNS FOLDERS AS WELL, SHOULD BE RECURSIVE?
 			response, err := s.GetFilesInFolder(folderID)
 			if err != nil {
 				log("Failed to get files in folder %d: %v", folderID, err)
@@ -544,6 +595,41 @@ func (s *service) DeleteFolders(folderIDs []int64) error {
 		return errDeleteFolders
 	}
 
+	return nil
+}
+
+var errCreateFolder = errors.New("failed to create folder")
+
+func (s *service) CreateFolder(title string, parentId *int64) error {
+	tx, err := s.db.Begin()
+	if err != nil {
+		log("failed to begin transaction: %w", err)
+		return errCreateFolder
+	}
+	defer tx.Rollback()
+
+	// Create folder with the transfer title
+	result, err := tx.Exec(`
+		INSERT INTO folders (name, parent_id, created_at, updated_at) 
+		VALUES (?, ?, datetime('now'), datetime('now'))
+	`, title, parentId)
+	if err != nil {
+		log("failed to create folder: %w", err)
+		return errCreateFolder
+	}
+
+	folderID, err := result.LastInsertId()
+	if err != nil {
+		log("failed to get folder ID: %w", err)
+		return errCreateFolder
+	}
+
+	if err := tx.Commit(); err != nil {
+		log("failed to commit transaction: %w", err)
+		return errCreateFolder
+	}
+
+	log("Created folder '%s' with ID: %d", title, folderID)
 	return nil
 }
 

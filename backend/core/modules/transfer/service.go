@@ -73,6 +73,7 @@ func NewService(ctx context.Context, fileSerservice filestore.Service, db *sql.D
 
 // generic error
 var errPrepareUpload = errors.New("error during prepare upload")
+
 func (s *service) PrepareUpload(request *PrepareUploadRequest) (*PrepareUploadResponse, error) {
 	pendingTransfer := &PendingTransfer{
 		SessionID:    request.SessionID,
@@ -144,6 +145,7 @@ func (s *service) GetMaxFileSizeLimit() int64 {
 }
 
 var errAccept = errors.New("error accepting transfer")
+
 func (s *service) AcceptTransfer(sessionID string) error {
 	value, exists := s.pendingTransfers.Load(sessionID)
 	if !exists {
@@ -232,6 +234,7 @@ func (s *service) AcceptTransfer(sessionID string) error {
 }
 
 var errReject = errors.New("error rejecting transfer")
+
 func (s *service) RejectTransfer(sessionID string) error {
 	value, exists := s.pendingTransfers.Load(sessionID)
 	if !exists {
@@ -449,7 +452,7 @@ func (s *service) CloseConnection(sessionID string) error {
 	// if we have a <sessionID>_session stored, then that means we have a transfer ongoing ->
 	// we can use this information to differentiate in the frontend what screen we should pop back to on close-connection
 	// being fired
-	sessionValue, transferOngoing := s.transfers.Load(sessionID+"_session")
+	sessionValue, transferOngoing := s.transfers.Load(sessionID + "_session")
 	inprogress := 0
 	if transferOngoing {
 		if session, ok := sessionValue.(*TransferSession); ok {
@@ -457,9 +460,9 @@ func (s *service) CloseConnection(sessionID string) error {
 		}
 	}
 	runtime.EventsEmit(s.ctx, "close-connection", map[string]interface{}{
-		"sessionId":        sessionID,
-		"transferOngoing":  transferOngoing,
-		"numInProgressFiles":  inprogress,
+		"sessionId":          sessionID,
+		"transferOngoing":    transferOngoing,
+		"numInProgressFiles": inprogress,
 	})
 
 	s.endTransfer(sessionID)
@@ -482,6 +485,7 @@ func (s *service) calculateTotalSize(files []FileInfo) int64 {
 }
 
 var errCreateFolder = errors.New("failed to create transfer folder")
+
 func (s *service) createTransferFolder(title string) (int64, error) {
 	tx, err := s.db.Begin()
 	if err != nil {

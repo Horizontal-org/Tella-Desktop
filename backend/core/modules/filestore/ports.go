@@ -7,10 +7,10 @@ type Service interface {
 	StoreFile(folderID, claimedSize int64, claimedHash string, fileName string, mimeType string, reader io.Reader) (*FileMetadata, error)
 
 	// GetFilteredFoldersInfo returns folder metadata filtered by name
-	GetFilteredFoldersInfo(name string) ([]FolderInfo, error)
+	GetFilteredFoldersInfo(name string, parentId *int64) ([]FolderInfo, error)
 
 	// GetStoredFolders returns a list of folders with file counts
-	GetStoredFolders() ([]FolderInfo, error)
+	GetStoredFolders(onlyRoot bool) ([]FolderInfo, error)
 
 	// GetFilesInFolder returns files in a specific folder
 	GetFilesInFolder(folderID int64) (*FilesInFolderResponse, error)
@@ -26,4 +26,7 @@ type Service interface {
 
 	// DeleteFolders deletes folders and all their files by reusing DeleteFiles
 	DeleteFolders(folderIDs []int64) error
+
+	// CreateFolder creates a folder with a parent_id
+	CreateFolder(name string, parentId *int64) error
 }

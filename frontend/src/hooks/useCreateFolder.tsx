@@ -1,7 +1,7 @@
-import { useState, useEffect, useRef } from 'react';
-import { Dialog } from '../../Components/Dialog/Dialog';
-import { DialogError, DialogSuccess, Input } from '../../styles/Base';
-import { GetFilteredFoldersInfo } from '../../../wailsjs/go/app/App';
+import { useState, useEffect } from 'react';
+import { Dialog } from '../Components/Dialog/Dialog';
+import { DialogError, DialogSuccess, Input } from '../styles/Base';
+import { GetFilteredFoldersInfo, CreateFolder } from '../../wailsjs/go/app/App';
 import styled from 'styled-components';
 
 function useDebounce(value: string, delay = 400) {
@@ -16,12 +16,14 @@ function useDebounce(value: string, delay = 400) {
   return debouncedValue;
 }
 
-export function useCreateFolder() {
+export function useCreateFolder(callback: () => void, parentId: number | null) {
 
   const [confirmCreate, handleConfirmCreate] = useState(false);
   const [loading, setLoading] = useState(false);
+
   const [fetchNameError, setFetchNameError] = useState<null | string>(null)
   const [fetchNameSuccess, setFetchNameSuccess] = useState<null | string>(null)
+
   const [query, setQuery] = useState('');
   const debouncedQuery = useDebounce(query, 400);
 
@@ -30,8 +32,7 @@ export function useCreateFolder() {
       try {
         setLoading(true);
         setFetchNameError(null);
-        const foldersData = await GetFilteredFoldersInfo(name);
-        console.log("🚀 ~ fetchFolders ~ foldersData:", foldersData)
+        const foldersData = await GetFilteredFoldersInfo(name, parentId);
 
         if (foldersData.length > 0) {
           setFetchNameError('Folder name is taken')
@@ -51,11 +52,39 @@ export function useCreateFolder() {
     }
   }, [debouncedQuery]);
 
+
+  const cleanup = () => {
+    handleConfirmCreate(false)
+    setFetchNameError(null)
+    setFetchNameSuccess(null)
+    setQuery('')
+  }
+
+  const confirmCreation = async () => {
+    try {
+      setLoading(true);
+      setFetchNameError(null);
+      await CreateFolder(query, parentId || null);
+      cleanup()
+      callback()
+    } catch (err) {
+      console.error('Failed to fetch folder info:', err);
+      setFetchNameError('Failed to fetch folder info')
+    } finally {
+      setLoading(false);
+    }
+  }
+
   const confirmCreateDialog = (
     <Dialog
       isOpen={confirmCreate}
       onClose={() => { handleConfirmCreate(false) }}
-      onConfirm={() => { console.log('confirm') }}
+      onConfirm={() => {
+        if (fetchNameSuccess) {
+          console.log('confirm')
+          confirmCreation()
+        }
+      }}
       confirmButtonText="CREATE"
       title={'Create folder'}
     >

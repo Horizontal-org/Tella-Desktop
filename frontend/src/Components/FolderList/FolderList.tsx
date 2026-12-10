@@ -25,19 +25,13 @@ import {
   NoItemsMessage,
   NoItemsContainer,
 } from '../../styles/TableStyles';
-import { useCreateFolder } from '../../hooks/folder/useCreateFolder';
+import { useCreateFolder } from '../../hooks/useCreateFolder';
 import { Dialog } from '../Dialog/Dialog';
 import { LoadingDialog } from '../Dialog/LoadingDialog';
 import { SuccessToast } from '../Toast/SuccessToast';
 import { sanitizeUGC } from "../../util/util"
 import { FolderListToolbar } from './FolderListToolbar';
-
-interface FolderInfo {
-  id: number
-  name: string
-  timestamp: string
-  fileCount: number
-}
+import { FolderInfo } from '../../types/folder';
 
 const formatTimestamp = (timestamp: string): string => {
   try {
@@ -54,8 +48,6 @@ const formatTimestamp = (timestamp: string): string => {
 
 export function FolderList() {
   const navigate = useNavigate();
-
-  const { confirmCreateDialog, handleConfirmCreate } = useCreateFolder();
 
   const [folders, setFolders] = useState<FolderInfo[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -77,7 +69,7 @@ export function FolderList() {
     try {
       setLoading(true);
       setError(null);
-      const foldersData = await GetStoredFolders();
+      const foldersData = await GetStoredFolders(true);
       setFolders(foldersData || []); // Handle null case explicitly
     } catch (err) {
       console.error('Failed to fetch folders:', err);
@@ -85,6 +77,12 @@ export function FolderList() {
       setLoading(false);
     }
   };
+
+  const { confirmCreateDialog, handleConfirmCreate } = useCreateFolder(() => {
+    fetchFolders()
+    setShowSuccessToast(true)
+    setSuccessMessage('Folder created')
+  }, null);
 
   useEffect(() => {
     fetchFolders();
@@ -313,7 +311,8 @@ export function FolderList() {
                   />
                 </CheckboxCell>
                 <NameCell>
-                  <FolderIcon />
+                  {/* <FolderIcon /> */}
+                  <div>{'📁'}</div>
                   <FolderName>{sanitizeUGC(folder.name)}</FolderName>
                 </NameCell>
                 <FilesCell>{folder.fileCount} files</FilesCell>

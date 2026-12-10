@@ -20,9 +20,30 @@ export namespace filestore {
 	        this.size = source["size"];
 	    }
 	}
+	export class FolderInfo {
+	    id: number;
+	    name: string;
+	    parentId?: number;
+	    timestamp: string;
+	    fileCount: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new FolderInfo(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.parentId = source["parentId"];
+	        this.timestamp = source["timestamp"];
+	        this.fileCount = source["fileCount"];
+	    }
+	}
 	export class FilesInFolderResponse {
 	    folderName: string;
 	    files: FileInfo[];
+	    childFolders: FolderInfo[];
 	
 	    static createFrom(source: any = {}) {
 	        return new FilesInFolderResponse(source);
@@ -32,6 +53,7 @@ export namespace filestore {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.folderName = source["folderName"];
 	        this.files = this.convertValues(source["files"], FileInfo);
+	        this.childFolders = this.convertValues(source["childFolders"], FolderInfo);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -51,24 +73,6 @@ export namespace filestore {
 		    }
 		    return a;
 		}
-	}
-	export class FolderInfo {
-	    id: number;
-	    name: string;
-	    timestamp: string;
-	    fileCount: number;
-	
-	    static createFrom(source: any = {}) {
-	        return new FolderInfo(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.id = source["id"];
-	        this.name = source["name"];
-	        this.timestamp = source["timestamp"];
-	        this.fileCount = source["fileCount"];
-	    }
 	}
 
 }

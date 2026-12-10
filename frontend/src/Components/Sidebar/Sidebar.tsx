@@ -46,7 +46,7 @@ export function Sidebar({ className, onLock }: SidebarProps) {
   const handleLock = async () => {
     try {
       // call ServerContext.stopServer primarily to reset the frontend state
-      await stopServer();    
+      await stopServer();
       await LockApp();
       if (onLock) {
         onLock();
@@ -61,10 +61,10 @@ export function Sidebar({ className, onLock }: SidebarProps) {
 
     try {
       setIsExiting(true);
-      
+
       // Stop the server
-      await stopServer();    
-      navigate(pendingNavigation);  
+      await stopServer();
+      navigate(pendingNavigation);
     } catch (error) {
       console.error('Error stopping server:', error);
     } finally {
@@ -83,18 +83,18 @@ export function Sidebar({ className, onLock }: SidebarProps) {
       <SidebarHeader>
         <Icon icon='tella' />
       </SidebarHeader>
-      
+
       <Navigation>
-        <NavItem 
-          $isActive={isActive('/')} 
+        <NavItem
+          $isActive={isActive('/')}
           onClick={() => handleNavigation('/')}
         >
           <Icon icon='received' />
           <NavText $isActive={isActive('/')} >Received</NavText>
         </NavItem>
-        
-        <NavItem 
-          $isActive={isActive('/nearby-sharing')} 
+
+        <NavItem
+          $isActive={isActive('/nearby-sharing')}
           onClick={() => handleNavigation('/nearby-sharing')}
         >
           <Icon icon='nearbySharing' />
@@ -107,13 +107,13 @@ export function Sidebar({ className, onLock }: SidebarProps) {
         <LockText>Lock</LockText>
       </LockButton>
 
-      <Dialog 
+      <Dialog
         isOpen={showExitDialog}
         onClose={handleExitCancel}
         onConfirm={handleExitConfirm}
         title='Exit Nearby Sharing?'
         cancelButtonText='CONTINUE NEARBY SHARING'
-        confirmButtonText='EXIT' 
+        confirmButtonText='EXIT'
       >
         <p>If you exit Nearby Sharing, you will have to restart the process from the beginning. </p>
       </Dialog>
@@ -143,7 +143,7 @@ const iconMap = {
 
 type IconName = keyof typeof iconMap;
 
-const Icon = styled.div<{ 
+const Icon = styled.div<{
   icon: IconName;
   size?: string;
 }>`

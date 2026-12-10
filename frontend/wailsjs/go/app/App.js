@@ -10,6 +10,10 @@ export function ConfirmRegistration() {
   return window['go']['app']['App']['ConfirmRegistration']();
 }
 
+export function CreateFolder(arg1, arg2) {
+  return window['go']['app']['App']['CreateFolder'](arg1, arg2);
+}
+
 export function CreatePassword(arg1) {
   return window['go']['app']['App']['CreatePassword'](arg1);
 }
@@ -38,8 +42,8 @@ export function GetFilesInFolder(arg1) {
   return window['go']['app']['App']['GetFilesInFolder'](arg1);
 }
 
-export function GetFilteredFoldersInfo(arg1) {
-  return window['go']['app']['App']['GetFilteredFoldersInfo'](arg1);
+export function GetFilteredFoldersInfo(arg1, arg2) {
+  return window['go']['app']['App']['GetFilteredFoldersInfo'](arg1, arg2);
 }
 
 export function GetLocalIPs() {
@@ -50,8 +54,8 @@ export function GetServerPIN() {
   return window['go']['app']['App']['GetServerPIN']();
 }
 
-export function GetStoredFolders() {
-  return window['go']['app']['App']['GetStoredFolders']();
+export function GetStoredFolders(arg1) {
+  return window['go']['app']['App']['GetStoredFolders'](arg1);
 }
 
 export function IsDevelopment() {

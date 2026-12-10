@@ -7,6 +7,8 @@ export function AcceptTransfer(arg1:string):Promise<void>;
 
 export function ConfirmRegistration():Promise<void>;
 
+export function CreateFolder(arg1:string,arg2:any):Promise<void>;
+
 export function CreatePassword(arg1:string):Promise<void>;
 
 export function DeleteFiles(arg1:Array<number>):Promise<void>;
@@ -21,13 +23,13 @@ export function GetDefaultPort():Promise<number>;
 
 export function GetFilesInFolder(arg1:number):Promise<filestore.FilesInFolderResponse>;
 
-export function GetFilteredFoldersInfo(arg1:string):Promise<Array<filestore.FolderInfo>>;
+export function GetFilteredFoldersInfo(arg1:string,arg2:any):Promise<Array<filestore.FolderInfo>>;
 
 export function GetLocalIPs():Promise<Array<string>>;
 
 export function GetServerPIN():Promise<string>;
 
-export function GetStoredFolders():Promise<Array<filestore.FolderInfo>>;
+export function GetStoredFolders(arg1:boolean):Promise<Array<filestore.FolderInfo>>;
 
 export function IsDevelopment():Promise<boolean>;
 

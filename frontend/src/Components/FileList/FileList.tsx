@@ -129,6 +129,7 @@ export function FileList({ folderId: propFolderId, folderName: propFolderName }:
       setLoading(true);
       setError(null);
       const response = await GetFilesInFolder(folderId);
+      console.log("🚀 ~ fetchFiles ~ response:", response)
       setFiles(response.files);
       setFolderInfo({ id: folderId, name: propFolderName || response.folderName });
     } catch (err) {

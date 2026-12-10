@@ -38,7 +38,7 @@ export function FolderListToolbar({
             </>
           ) : (
             <ToolbarButton onClick={handleCreateClick}>
-              CREATE
+              CREATE FOLDER
             </ToolbarButton>
           )}
         </ToolbarActions>

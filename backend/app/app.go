@@ -236,19 +236,19 @@ func (a *App) GetLocalIPs() ([]string, error) {
 
 var errFileServiceNotInit = errors.New("file service not initialized")
 
-func (a *App) GetStoredFolders() ([]filestore.FolderInfo, error) {
+func (a *App) GetStoredFolders(onlyRoot bool) ([]filestore.FolderInfo, error) {
 	if a.fileService == nil {
 		return nil, errFileServiceNotInit
 	}
-	return a.fileService.GetStoredFolders()
+	return a.fileService.GetStoredFolders(onlyRoot)
 }
 
-func (a *App) GetFilteredFoldersInfo(name string) ([]filestore.FolderInfo, error) {
+func (a *App) GetFilteredFoldersInfo(name string, parentID *int64) ([]filestore.FolderInfo, error) {
 	if a.fileService == nil {
 		return nil, errFileServiceNotInit
 	}
 
-	return a.fileService.GetFilteredFoldersInfo(name)
+	return a.fileService.GetFilteredFoldersInfo(name, parentID)
 }
 
 func (a *App) GetFilesInFolder(folderID int64) (*filestore.FilesInFolderResponse, error) {
@@ -293,6 +293,13 @@ func (a *App) DeleteFolders(folderIDs []int64) error {
 		return errFileServiceNotInit
 	}
 	return a.fileService.DeleteFolders(folderIDs)
+}
+
+func (a *App) CreateFolder(name string, parentId *int64) error {
+	if a.fileService == nil {
+		return errFileServiceNotInit
+	}
+	return a.fileService.CreateFolder(name, parentId)
 }
 
 // upload functions

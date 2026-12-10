@@ -86,15 +86,15 @@ const Button = styled.button`
   color: #6c757d;
 `;
 
-export function Dialog({ 
-  isOpen, 
-  onClose, 
-  onConfirm, 
-  title, 
+export function Dialog({
+  isOpen,
+  onClose,
+  onConfirm,
+  title,
   confirmButtonText = 'CONFIRM',
   cancelButtonText = 'CANCEL',
-  children 
- }: DialogProps) {
+  children
+}: DialogProps) {
   const handleOverlayClick = (e: React.MouseEvent) => {
     if (e.target === e.currentTarget) {
       onClose();
@@ -111,8 +111,8 @@ export function Dialog({
   };
 
   return (
-    <Overlay 
-      $isOpen={isOpen} 
+    <Overlay
+      $isOpen={isOpen}
       onClick={handleOverlayClick}
       onKeyDown={handleKeyDown}
       tabIndex={-1}
@@ -121,11 +121,11 @@ export function Dialog({
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
-        
+
         <DialogBody>
           {children}
         </DialogBody>
-        
+
         <DialogFooter>
           <Button onClick={onClose}>
             {cancelButtonText}
