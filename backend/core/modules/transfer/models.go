@@ -68,7 +68,7 @@ func (r *PrepareUploadRequest) Validate() error {
 	// "thumbnail": "thumbnail-data" (optional?)
 	for _, f := range r.Files {
 		if len(f.ID) == 0 || len(f.FileName) == 0 || f.Size == 0 || len(f.SHA256) == 0 ||
-		len(f.FileType) == 0 {
+			len(f.FileType) == 0 {
 			return ErrMandatoryParameterMissing
 		}
 	}

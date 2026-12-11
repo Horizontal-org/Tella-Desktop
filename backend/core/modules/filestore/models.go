@@ -3,8 +3,9 @@ package filestore
 import "time"
 
 type FilesInFolderResponse struct {
-	FolderName string     `json:"folderName"`
-	Files      []FileInfo `json:"files"`
+	FolderName   string       `json:"folderName"`
+	Files        []FileInfo   `json:"files"`
+	ChildFolders []FolderInfo `json:"childFolders"`
 }
 
 type FileInfo struct {
@@ -30,6 +31,7 @@ type FileMetadata struct {
 type FolderInfo struct {
 	ID        int64  `json:"id"`
 	Name      string `json:"name"`
+	ParentID  *int64 `json:"parentId"`
 	Timestamp string `json:"timestamp"`
 	FileCount int    `json:"fileCount"`
 }

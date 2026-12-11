@@ -5,12 +5,6 @@ import {
   Container,
   Header,
   HeaderTitle,
-  ToolbarContainer,
-  ToolbarActions,
-  ExportButton,
-  DeleteButton,
-  ExportIcon,
-  DeleteIcon,
   TableContainer,
   Table,
   TableHeader,
@@ -31,17 +25,13 @@ import {
   NoItemsMessage,
   NoItemsContainer,
 } from '../../styles/TableStyles';
+import { useCreateFolder } from '../../hooks/useCreateFolder';
 import { Dialog } from '../Dialog/Dialog';
 import { LoadingDialog } from '../Dialog/LoadingDialog';
 import { SuccessToast } from '../Toast/SuccessToast';
 import { sanitizeUGC } from "../../util/util"
-
-interface FolderInfo {
-  id: number
-  name: string
-  timestamp: string
-  fileCount: number
-}
+import { FolderListToolbar } from './FolderListToolbar';
+import { FolderInfo } from '../../types/folder';
 
 const formatTimestamp = (timestamp: string): string => {
   try {
@@ -58,6 +48,7 @@ const formatTimestamp = (timestamp: string): string => {
 
 export function FolderList() {
   const navigate = useNavigate();
+
   const [folders, setFolders] = useState<FolderInfo[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -73,12 +64,12 @@ export function FolderList() {
   const [showDeleteDialog, setShowDeleteDialog] = useState<boolean>(false);
   const [showDeleteLoading, setShowDeleteLoading] = useState<boolean>(false);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
-  
+
   const fetchFolders = async () => {
     try {
       setLoading(true);
       setError(null);
-      const foldersData = await GetStoredFolders();
+      const foldersData = await GetStoredFolders(true);
       setFolders(foldersData || []); // Handle null case explicitly
     } catch (err) {
       console.error('Failed to fetch folders:', err);
@@ -86,6 +77,12 @@ export function FolderList() {
       setLoading(false);
     }
   };
+
+  const { confirmCreateDialog, handleConfirmCreate } = useCreateFolder(() => {
+    fetchFolders()
+    setShowSuccessToast(true)
+    setSuccessMessage('Folder created')
+  }, null);
 
   useEffect(() => {
     fetchFolders();
@@ -139,28 +136,28 @@ export function FolderList() {
 
   const handleExportConfirm = async () => {
     if (selectedFolders.size === 0) return;
-    
+
     setIsExporting(true);
     setShowExportDialog(false);
     setShowExportLoading(true);
-    
+
     try {
       const folderIds = Array.from(selectedFolders);
-      
+
       // Export entire folders as ZIP (empty selectedFileIDs array)
       const exportPaths = await ExportZipFolders(folderIds, []);
-      
+
       if (folderIds.length === 1) {
         setSuccessMessage(`Folder exported as ZIP: ${exportPaths[0]}`);
       } else {
         const exportDir = exportPaths[0].substring(0, exportPaths[0].lastIndexOf('/'));
         setSuccessMessage(`${exportPaths.length} folders exported as ZIP files to: ${exportDir}`);
       }
-      
+
       // Reset selection and show success
       setSelectedFolders(new Set());
       setShowSuccessToast(true);
-      
+
     } catch (error) {
       console.error('Folder ZIP export failed:', error);
       setSuccessMessage('Folder export failed. Please try again.');
@@ -185,32 +182,33 @@ export function FolderList() {
     setShowDeleteDialog(true);
   };
 
+
   const handleDeleteConfirm = async () => {
     if (selectedFolders.size === 0) return;
-    
+
     setIsDeleting(true);
     setShowDeleteDialog(false);
     setShowDeleteLoading(true);
-    
+
     try {
       const folderIds = Array.from(selectedFolders);
-      
+
       // Call the delete API
       await DeleteFolders(folderIds);
-      
+
       // Remove deleted folders from local state
       setFolders(prevFolders => prevFolders.filter(folder => !selectedFolders.has(folder.id)));
-      
+
       // Show success message
       if (folderIds.length === 1) {
         setSuccessMessage('Folder deleted successfully');
       } else {
         setSuccessMessage(`${folderIds.length} folders deleted successfully`);
       }
-      
+
       setSelectedFolders(new Set());
       setShowSuccessToast(true);
-      
+
     } catch (error) {
       console.error('Delete failed:', error);
       setSuccessMessage('Delete failed. Please try again.');
@@ -246,16 +244,16 @@ export function FolderList() {
   if (error) {
     return <Container>{error}</Container>;
   }
-  
+
   if (!folders || folders.length === 0) {
     return (
       <Container>
-          <NoItemsContainer>
-            <FoldersIcon/>
-            <NoItemsMessage>
-              This is where the files you receive will be displayed. Click on “Nearby Sharing” to get started.
-            </NoItemsMessage>
-          </NoItemsContainer>
+        <NoItemsContainer>
+          <FoldersIcon />
+          <NoItemsMessage>
+            This is where the files you receive will be displayed. Click on “Nearby Sharing” to get started.
+          </NoItemsMessage>
+        </NoItemsContainer>
       </Container>
     );
   }
@@ -265,20 +263,16 @@ export function FolderList() {
       <Header>
         <HeaderTitle>Received</HeaderTitle>
       </Header>
-      
-      <ToolbarContainer $isVisible={selectedFolders.size > 0}>
-        <ToolbarActions>
-          <ExportButton onClick={handleExportClick}>
-            <ExportIcon/>
-            EXPORT AS ZIP
-          </ExportButton>
-          <DeleteButton onClick={handleDeleteClick}>
-            <DeleteIcon />
-            DELETE
-          </DeleteButton>
-        </ToolbarActions>
-      </ToolbarContainer>
-      
+
+      <FolderListToolbar
+        selectedFolders={selectedFolders}
+        handleExportClick={handleExportClick}
+        handleDeleteClick={handleDeleteClick}
+        handleCreateClick={() => {
+          handleConfirmCreate(true)
+        }}
+      />
+
       <TableContainer>
         <Table>
           <TableHeader>
@@ -317,7 +311,8 @@ export function FolderList() {
                   />
                 </CheckboxCell>
                 <NameCell>
-                  <FolderIcon />
+                  {/* <FolderIcon /> */}
+                  <div>{'📁'}</div>
                   <FolderName>{sanitizeUGC(folder.name)}</FolderName>
                 </NameCell>
                 <FilesCell>{folder.fileCount} files</FilesCell>
@@ -327,7 +322,7 @@ export function FolderList() {
           </TableBody>
         </Table>
       </TableContainer>
-      
+
       <Dialog
         isOpen={showExportDialog}
         onClose={handleDialogCancel}
@@ -336,11 +331,11 @@ export function FolderList() {
         title={selectedFolders.size === 1 ? "Export folder as ZIP?" : `Export ${selectedFolders.size} folders as ZIP?`}
       >
         <p>
-          Exporting {selectedFolders.size === 1 ? 'this folder' : `these ${selectedFolders.size} folders`} will create ZIP {selectedFolders.size === 1 ? 'archive' : 'archives'} that {selectedFolders.size === 1 ? 'is' : 'are'} accessible, 
+          Exporting {selectedFolders.size === 1 ? 'this folder' : `these ${selectedFolders.size} folders`} will create ZIP {selectedFolders.size === 1 ? 'archive' : 'archives'} that {selectedFolders.size === 1 ? 'is' : 'are'} accessible,
           unencrypted, outside of Tella.
         </p>
         <p>
-          Remember that for now, it is not possible to re-import files 
+          Remember that for now, it is not possible to re-import files
           from your computer into Tella.
         </p>
       </Dialog>
@@ -353,7 +348,7 @@ export function FolderList() {
         confirmButtonText="DELETE"
       >
         <p>
-          Deleting {selectedFolders.size === 1 ? 'this folder' : `these ${selectedFolders.size} folders`} will permanently delete {selectedFolders.size === 1 ? 'it' : 'them'} and all files inside from 
+          Deleting {selectedFolders.size === 1 ? 'this folder' : `these ${selectedFolders.size} folders`} will permanently delete {selectedFolders.size === 1 ? 'it' : 'them'} and all files inside from
           Tella. This action cannot be reversed.
         </p>
       </Dialog>
@@ -371,6 +366,8 @@ export function FolderList() {
         title="Deleting folders"
         message="Please wait while your folders and files are being permanently deleted. Do not close Tella or the deletion may fail."
       />
+
+      {confirmCreateDialog}
 
       <SuccessToast
         isVisible={showSuccessToast}
